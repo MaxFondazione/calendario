@@ -1,0 +1,135 @@
+Breeze
+Blade with Alpine
+PHPUnit
+
+Legenda:
+
+File blade principali per modificare il design della pagina:
+
+http://127.0.0.1:8000/login         ----> C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\auth\login.blade.php
+http://127.0.0.1:8000/register      ----> C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\auth\register.blade.php
+http://127.0.0.1:8000/dashboard     ----> C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\dashboard.blade.php
+http://127.0.0.1:8000/admin/users   ----> C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\admin\user.blade.php
+http://127.0.0.1:8000/user/schedule ----> C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\user\schedule.blade.php
+http://127.0.0.1:8000/admin/schedule ----> C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\admin\schedule.blade.php
+
+
+Migrations - Creazione delle stringhe
+
+database\migrations\2025_08_06_073558_create_admin_schedules_table.php                          ----> modifiche al contenuto delle tabelle
+database\migrations\0001_01_01_000000_create_users_table.php                                    ----> registrare autenticare e gestire gli utenti
+database\migrations\0001_01_01_000002_create_jobs_table.php                                     ----> code di lavoro, collegata a .env nella cartella radice, QUEUE_CONNECTION=database
+database\migrations\0001_01_01_000001_create_cache_table.php                                    ----> salvare dati temporanei nel database, collegata a .env nella cartella radice, CACHE_DRIVER=database
+
+
+Models - Stabilizzazione parametri - Il ponte tra il database e il tuo codice PHP
+
+app\Models\User.php                       ----> rappresenta gli utenti del sistema (registrati, autenticati, admin…) esteso per aggiungere is_admin
+app\Models\ScheduleEntry.php              ----> rappresenta una riga della tabella degli orari (inserimento/modifica dei contenuti della tabella)
+
+
+Controllers - Sempre per leggere e scrivere la tabella - Gestisce la logica della tua applicazione
+
+C:\Users\Massimiliano\Desktop\Progetti\calendario\app\Http\Controllers
+
+
+Rotte e Protezione Accesso - Per poter aprire le pagine sul server correttamente
+
+routes/web.php
+
+
+
+Salvataggio:
+
+Modello / models                  ----> AdminSchedule
+Tabella / migration               ----> 2025_08_06_073558_create_admin_schedules_table.php 
+Il modello si collega alla tabella, il campo data JSON in AdminSchedule si converte in un Array PHP e viceversa.
+Controller ;
+---> metodo save() in AdminScheduleController.php cerca gli input
+$date = $request->input('date');
+$data = $request->input('data');
+ cerchi se esiste già un record per quella data
+$schedule = AdminSchedule::where('date', $date)->latest()->first();
+ se non esiste lo crei:
+if (!$schedule) {
+    $schedule = AdminSchedule::create([
+        'date' => $date,
+        'data' => json_encode([]),
+    ]);
+}
+e infine salvi
+$schedule->data = json_encode($data);
+$schedule->save()
+
+
+
+
+---> metodo index() in AdminScheduleController.php
+$date = $request->query('date') ?? now()->toDateString();
+
+$schedule = AdminSchedule::where('date', $date)->latest()->first();
+ poi
+if (!$schedule) {
+    $schedule = AdminSchedule::create([
+        'date' => $date,
+        'data' => json_encode([]),
+    ]);
+}
+ e infine
+$schedule->data = json_decode($schedule->data, true) ?? [];
+
+----
+
+
+
+Da terminale: 
+
+C:\Users\Percorso\Php\php.exe -i | findstr /i "Loaded Configuration File"      ----> mostra tutte le informazioni di configurazione di PHP
+
+
+----
+
+
+php artisan tinker
+----> \App\Models\AdminSchedule::all();
+
+recupera tutti i record presenti nella tabella admin_schedules
+
+----> \App\Models\AdminSchedule::where('date', '2025-08-06')->get();
+
+così puoi cercare una data specifica
+
+----
+
+
+Nelle variabili d'ambiente ho:
+
+C:\Users\Massimiliano\Desktop\Progetti\Php
+C:\Users\Massimiliano\AppData\Roaming\Composer\vendor\bin
+C:\Program Files\nodejs\
+
+
+PER CAMBIARE FASCE ORARIE
+Aprire due file con un editor di testo che può essere blocco note o Visual Studio Code:
+
+C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\admin\schedule.blade.php
+C:\Users\Massimiliano\Desktop\Progetti\calendario\resources\views\user\schedule.blade.php
+
+Cercare: (puoi usare CTRL+F)
+@php
+                $fasce = [
+                    '9.00 - 11.00',
+                    '11.00 - 13.00',
+                    '14.00 - 16.00',
+                    '16.00 - 18.00',
+                    '18.00 - 20.00',
+                    '20.00 - 22.00',
+                ];
+
+Modificare in entrambi i file gli stessi parametri. così puoi modificare la fascia oraria.
+
+
+
+
+
+
