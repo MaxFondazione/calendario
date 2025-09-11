@@ -128,6 +128,36 @@ Cercare: (puoi usare CTRL+F)
 
 Modificare in entrambi i file gli stessi parametri. così puoi modificare la fascia oraria.
 
+// Come Caricarla sul server
+
+Render ti conviene organizzarti con Docker + docker-compose, così avrai:
+
+Un container per Laravel (PHP + Composer + Node).
+
+Un container PostgreSQL (Render ti fornisce un DB gestito gratuito, ma possiamo testare anche in locale con Docker).
+
+Un sistema pronto per fare deploy.
+
+// 2. docker-compose.yml (per Laravel + PostgreSQL) -- Cartella radice
+// 3. modifiche al .env di laravel
+
+//Rocketadmin per il Database su PostgreSQL
+
+docker-compose ps -> qui posso vedere le porte collegate ai server localhost
+
+// Aprirlo in locale
+cd C:\Users\Massimiliano\Desktop\Progetti\calendario-
+docker-compose up -d
+
+docker-compose exec app bash → entri nel container Laravel.
+
+docker-compose exec db psql -U postgres -d calendario → entri nel database
+
+docker-compose ps
+
+// Entrare nella cartella App
+
+docker-compose exec app bash
 
 
 
